@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>耿聞張系統｜雷諾曼牌義占卜</title>
+    <style>
+        :root {
+            --bg-color: #1a1a24;
+            --text-color: #e0e0e0;
+            --accent-color: #d4af37; /* 鍍金雷諾曼的金 */
+            --card-bg: #2a2a35;
+            --card-border: #3d3d4e;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Arial, 'PingFang TC', 'Heiti TC', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px 20px;
+            width: 100%;
+            background: linear-gradient(180deg, rgba(20,20,28,1) 0%, rgba(26,26,36,0) 100%);
+        }
+
+        h1 {
+            color: var(--accent-color);
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+        
+        p.subtitle {
+            color: #888;
+            font-size: 0.9rem;
+            max-width: 600px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        button {
+            background-color: transparent;
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 12px 24px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .spread-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            padding: 20px;
+            max-width: 1200px;
+        }
+
+        .card-container {
+            width: 220px;
+            perspective: 1000px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 330px;
+            position: relative;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .card-container.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            border: 2px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .card-back {
+            background: repeating-linear-gradient(
+                45deg,
+                #1a1a24,
+                #1a1a24 10px,
+                #232330 10px,
+                #232330 20px
+            );
+            border-color: var(--accent-color);
+        }
+
+        .card-back::after {
+            content: '✧';
+            font-size: 3rem;
+            color: var(--accent-color);
+            opacity: 0.5;
+        }
+
+        .card-front {
+            background-color: var(--card-bg);
+            transform: rotateY(180deg);
+            flex-direction: column;
+            padding: 15px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .card-number {
+            font-size: 1.2rem;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .card-name {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .card-keyword {
+            font-size: 0.9rem;
+            color: #aaa;
+            font-style: italic;
+        }
+
+        .card-meaning {
+            width: 100%;
+            background: rgba(42, 42, 53, 0.8);
+            border-left: 3px solid var(--accent-color);
+            padding: 15px;
+            box-sizing: border-box;
+            border-radius: 4px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease 0.3s;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .card-meaning h4 {
+            margin: 0 0 8px 0;
+            color: var(--accent-color);
+        }
+        
+        .card-meaning p {
+            margin: 0;
+            color: #ccc;
+        }
+
+        .card-container.flipped .card-meaning {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 組合解析區塊 */
+        .combo-analysis {
+            width: 90%;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 25px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--accent-color);
+            border-radius: 8px;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        
+        .combo-analysis h3 {
+            color: var(--accent-color);
+            margin-top: 0;
+            text-align: center;
+        }
+        
+        .syntax-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            font-size: 1.1rem;
+        }
+        
+        .pos-tag {
+            font-size: 0.8rem;
+            padding: 3px 6px;
+            border-radius: 3px;
+            background-color: #444;
+            vertical-align: middle;
+            margin-left: 5px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>耿聞張雷諾曼系統</h1>
+        <p class="subtitle">高度結構化預測引擎｜線性修飾與符號學解析</p>
+        <div class="controls">
+            <button onclick="drawCards(1)">單牌速解</button>
+            <button onclick="drawCards(3)">三張線陣 (發展與轉折)</button>
+        </div>
+    </header>
+
+    <div class="spread-area" id="spreadArea">
+        <!-- 卡片將在此生成 -->
+    </div>
+    
+    <div class="combo-analysis" id="comboAnalysis">
+        <!-- 組合解析將在此生成 -->
+    </div>
+
+    <script>
+        // 專屬牌義資料庫 (根據耿聞張系統文獻統整)
+        const cardsData = [
+            { id: 1, name: "騎士", keyword: "速度與動能", meaning: "即將到來、新的。作為消息載體，帶有物理上位移或運動傷害風險。形容人則熱情、奔放、潮且急躁。", pos: "名詞/形容詞 (快遞員/正在來的)" },
+            { id: 2, name: "幸運草", keyword: "機遇與短暫", meaning: "短暫的機率事件、投機投資、小確幸。脆弱性高，容易轉化（若遇雲則落空）。", pos: "形容詞 (短暫的/幸運的)" },
+            { id: 3, name: "船", keyword: "商業與過渡", meaning: "商業交易、過渡期（如搬家浮動期）。具有外籍、跨國背景、頻繁出差等非在地屬性。", pos: "名詞 (過程/交易/外來的)" },
+            { id: 4, name: "房子", keyword: "結構與私領域", meaning: "房地產物件本身、私密家庭領域。與放大鏡結合指房屋結構細節。", pos: "名詞 (房子/私密的)" },
+            { id: 5, name: "樹", keyword: "生命力與時間", meaning: "身心健康、長期耐心、業力負擔。形容人物為高大、穩重、精實。", pos: "形容詞/名詞 (長期的/健康)" },
+            { id: 6, name: "雲", keyword: "不確定性", meaning: "視覺遮蔽、方向迷失、交易陷入混沌、焦慮與情緒反覆。", pos: "形容詞 (混亂的/不明朗的)" },
+            { id: 7, name: "蛇", keyword: "策略與慾望", meaning: "複雜動機、迂迴策略。結合百合指向強烈感官誘惑與不單純的關係。", pos: "形容詞/名詞 (複雜的/慾望)" },
+            { id: 8, name: "棺材", keyword: "終結與停滯", meaning: "絕對靜止點。項目徹底終止、死局或臥病在床（封閉的盒子）。", pos: "動詞/形容詞 (終結/停滯的)" },
+            { id: 9, name: "花束", keyword: "美學與禮物", meaning: "視覺愉悅、完美結果。極佳的裝潢景觀、五官精緻、打扮得體。", pos: "形容詞 (美麗的/完美的)" },
+            { id: 11, name: "鞭子", keyword: "衝突與清理", meaning: "透過摩擦產生熱能。爭吵、談判、物理重複性運動、釐清與掃除障礙。", pos: "動詞/名詞 (衝突/重複動作)" },
+            { id: 12, name: "鳥", keyword: "溝通與焦慮", meaning: "口頭語言流動、社交噪音。流言蜚語、焦慮的碎念、無法靜下的神經系統。", pos: "名詞/動詞 (口語/焦慮)" },
+            { id: 20, name: "花園", keyword: "社交與市場", meaning: "公共領域、網際網路、社群媒體、邊緣性網路交友。", pos: "名詞 (網路/公眾的)" },
+            { id: 21, name: "山", keyword: "阻礙與延遲", meaning: "無法逾越的物理障礙、長期延遲（被無限期擱置）、結石或阻塞。", pos: "名詞/形容詞 (障礙/延遲的)" },
+            { id: 22, name: "十字路口", keyword: "選擇與分歧", meaning: "決策的時刻、替代方案 (B計畫)。短程通勤或公路旅行。", pos: "動詞/名詞 (選擇/多樣的)" },
+            { id: 23, name: "老鼠", keyword: "消耗與壓力", meaning: "漸進式損害、減法。壓力累積、資源洩漏（漏財/漏水）、慢性衰退。", pos: "形容詞/動詞 (損耗的/壓力)" },
+            { id: 25, name: "戒指", keyword: "契約與循環", meaning: "具備約束力的連結（合約、證書）。重複發生的模式、原地打轉。", pos: "名詞 (合約/循環的)" },
+            { id: 26, name: "書", keyword: "秘密與知識", meaning: "尚未揭露的資訊。專業門檻（需學習獲取）、被隱瞞的真相。", pos: "名詞/形容詞 (隱秘的/專業的)" },
+            { id: 27, name: "信件", keyword: "記錄與憑證", meaning: "資訊的實體化載體。白紙黑字的憑證、收據，強調「證據」。", pos: "名詞 (文件/憑證)" },
+            { id: 28, name: "男人", keyword: "指示牌 (男)", meaning: "問卜者本人或其伴侶。特定情境下轉化為具決策權的男性。", pos: "名詞 (男性/主體)" },
+            { id: 29, name: "女人", keyword: "指示牌 (女)", meaning: "問卜者本人或其伴侶。特定情境下轉化為具決策權的女性（如女房仲）。", pos: "名詞 (女性/主體)" },
+            { id: 30, name: "百合", keyword: "成熟與感官", meaning: "成熟的性愛、高品質感官享受。老年、資深專家、長時間積累的平靜。", pos: "形容詞/名詞 (成熟的/感官)" },
+            { id: 31, name: "太陽", keyword: "能量與成功", meaning: "絕對正面能量，能「漂白」負面牌。完美的結果、極佳的採光。", pos: "形容詞/名詞 (成功的/能量)" },
+            { id: 32, name: "月亮", keyword: "榮耀與直覺", meaning: "反射的光芒、名聲與榮譽。浪漫的氛圍、潛意識的直覺導引。", pos: "形容詞 (浪漫的/直覺的)" },
+            { id: 33, name: "鑰匙", keyword: "關鍵與解答", meaning: "必然性與解決方案。能打開書本秘密、解開障礙，命中注定的轉折。", pos: "動詞/名詞 (解決/關鍵的)" },
+            { id: 34, name: "魚", keyword: "財富與流動", meaning: "流動的資源、現金流、商業貿易。生理上指體液或慾望的流動。", pos: "名詞/形容詞 (豐沛的/資金)" },
+            { id: 35, name: "錨", keyword: "穩定與停泊", meaning: "長期穩定、長期工作與收入。負面語境下代表無法改變的現狀或拖累。", pos: "形容詞 (穩定的/固著的)" },
+            { id: 36, name: "十字架", keyword: "負擔與業力", meaning: "不可避免的痛苦與責任。神聖重擔、身心承受的極限點。", pos: "名詞 (痛苦/業力)" },
+            { id: 37, name: "放大鏡", keyword: "審查與微觀", meaning: "《擴充牌》動作指令：近距離觀察。驗屋、合約審閱、對細節的專注。", pos: "動詞 (檢查/審視)" },
+            { id: 38, name: "羅盤", keyword: "導航與方向", meaning: "《擴充牌》方向的設定或導航過程。確立前進航道或檢視是否迷失方向。", pos: "動詞/名詞 (導航/方向)" }
+        ];
+
+        // 隨機抽牌演算法
+        function getRandomCards(num) {
+            const shuffled = [...cardsData].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, num);
+        }
+
+        // 渲染牌面
+        function drawCards(count) {
+            const area = document.getElementById('spreadArea');
+            const analysisArea = document.getElementById('comboAnalysis');
+            
+            area.innerHTML = '';
+            analysisArea.style.display = 'none';
+            analysisArea.innerHTML = '';
+
+            const selectedCards = getRandomCards(count);
+
+            selectedCards.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card-container';
+                
+                // 設置動畫延遲
+                setTimeout(() => {
+                    cardEl.classList.add('flipped');
+                }, 100 + (index * 300)); // 依次翻牌
+
+                cardEl.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-back"></div>
+                        <div class="card-front">
+                            <div class="card-number">NO. ${card.id}</div>
+                            <div class="card-name">${card.name}</div>
+                            <div class="card-keyword">『${card.keyword}』</div>
+                        </div>
+                    </div>
+                    <div class="card-meaning">
+                        <h4>系統解析</h4>
+                        <p>${card.meaning}</p>
+                    </div>
+                `;
+                
+                // 點擊手動翻牌邏輯 (如果在動畫完成前點擊)
+                cardEl.onclick = function() {
+                    this.classList.toggle('flipped');
+                };
+
+                area.appendChild(cardEl);
+            });
+            
+            // 如果是三張牌，延遲顯示組合解析
+            if (count === 3) {
+                setTimeout(() => {
+                    generateComboAnalysis(selectedCards);
+                }, 1200);
+            }
+        }
+        
+        // 生成耿聞張系統專屬句法解析
+        function generateComboAnalysis(cards) {
+            const analysisArea = document.getElementById('comboAnalysis');
+            
+            let html = `<h3>耿聞張系統：句法結構與線性解析</h3>`;
+            
+            html += `<div class="syntax-row">`;
+            cards.forEach((card, i) => {
+                let role = i === 0 ? "主題 (主詞/名詞)" : (i === 1 ? "發展 (動詞/修飾)" : "結果 (形容詞/受詞)");
+                html += `
+                    <span style="color:var(--accent-color); font-weight:bold;">${card.name}</span> 
+                    <span class="pos-tag">${role}</span>
+                `;
+                if (i < cards.length - 1) html += ` <span>＋</span> `;
+            });
+            html += `</div>`;
+            
+            html += `<p style="color:#aaa; font-size:0.9rem; text-align:center;">
+                *根據系統「名詞+形容詞」線性修飾法則：前一張牌為主題，後一張牌為修飾語。請結合【${cards[0].keyword}】的本質，經過【${cards[1].keyword}】的催化，最終導向【${cards[2].keyword}】的狀態。
+            </p>`;
+            
+            analysisArea.innerHTML = html;
+            analysisArea.style.display = 'block';
+        }
+
+    </script>
+</body>
+</html>
